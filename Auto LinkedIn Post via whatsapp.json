@@ -1,0 +1,353 @@
+{
+  "name": "Auto LinkedIn Post via whatsapp",
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.postTopic }}"
+            }
+          ]
+        },
+        "options": {
+          "systemMessage": "=You are an AI content writer.\n\nWrite a LinkedIn post based on this idea:\n\n\nAdd:\n• static tags: #AI #AIAutomation #BusinessAI #FutureOfWork #AIProductivity #AIForBusiness #DigitalTransformation #WorkSmart\n• Add 4–6 relevant hashtags\n\nRequirements:\n- Conversational and professional\n- Clear and simple wording\n- 2–3 short paragraphs\n- Add value or insight\n- End with 4–6 relevant hashtags\n- No emojis\n- No sales pitch\n\nKeep posts under {{ $('Script').first().json.maxPostLength }} characters. Use appropriate formatting with line breaks and emojis where suitable. Focus on providing value and encouraging engagement.\n\n\nMessage:\n{{ $('Script').first().json.postTopic }}\n\nOutput format:\n• Post text with tag\n• Line break\n• Hashtags section at the bottom"
+        }
+      },
+      "id": "f1c93e4c-7272-476c-b167-fd72214e82ad",
+      "name": "Generate LinkedIn Post",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1,
+      "position": [
+        5568,
+        192
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Id66vwKm00nrB98i",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "maxPostLength",
+              "value": 500,
+              "type": "number"
+            },
+            {
+              "id": "id-3",
+              "name": "postTopic",
+              "value": "={{ $json.messages[0].text.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "7620b277-0f03-46c7-9604-58ebef185e3f",
+      "name": "Script",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5344,
+        192
+      ]
+    },
+    {
+      "parameters": {
+        "person": "P2ke7tihtp",
+        "text": "={{ $('Generate LinkedIn Post').item.json.content.parts[0].text }}",
+        "additionalFields": {
+          "visibility": "PUBLIC"
+        }
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        6368,
+        96
+      ],
+      "id": "c79ae5d3-2647-4356-8ac1-cb584fa80d0c",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "lIzj3XLnWOhK1FNe",
+          "name": "LinkedIn account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        5120,
+        192
+      ],
+      "id": "1d5c30fb-1122-4bfb-8c55-2fcd47a16486",
+      "name": "WhatsApp Trigger",
+      "webhookId": "12532a1b-676c-4ddc-b7d5-4fbb4b02789d",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "BjoF1KJoJWdiVMXY",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "phoneNumberId": "407319625804567",
+        "recipientPhoneNumber": "919638472777",
+        "message": "={{ $json.content.parts[0].text }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "resumeAmount": 2,
+              "resumeUnit": "minutes"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        5920,
+        192
+      ],
+      "id": "ab349c0b-5c3f-4410-8ba7-1b2cae76bda8",
+      "name": "Send message and wait for response",
+      "webhookId": "d0395141-be56-4329-ac9e-dc3f0b73c2f2",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "tmRU4kAbD8D61aHf",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.data.approved }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "9f1533ca-673f-4398-ac37-4aefac3a6a06"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Approve"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "aeb60e49-ff11-4f1d-a97f-6ededc82c155",
+                    "leftValue": "={{ $json.data.approved }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Decline"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        6144,
+        192
+      ],
+      "id": "976dc71e-ddac-412e-8747-b60d6965b650",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "407319625804567",
+        "recipientPhoneNumber": "919638472777",
+        "textBody": "Thanks for your confirmation",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        6368,
+        288
+      ],
+      "id": "9a2476ac-5266-4813-8c5a-66d045eb9e5d",
+      "name": "Send message",
+      "webhookId": "2684c455-a9f4-4e67-9957-59609d96a554",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "tmRU4kAbD8D61aHf",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "407319625804567",
+        "recipientPhoneNumber": "919638472777",
+        "textBody": "=Your post has been posted https://www.linkedin.com/feed/update/{{ $json.urn }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        6592,
+        96
+      ],
+      "id": "35df57be-4d01-404b-aa5c-6d9004483c1e",
+      "name": "Send message1",
+      "webhookId": "2684c455-a9f4-4e67-9957-59609d96a554",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "tmRU4kAbD8D61aHf",
+          "name": "WhatsApp account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Script": {
+      "main": [
+        [
+          {
+            "node": "Generate LinkedIn Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate LinkedIn Post": {
+      "main": [
+        [
+          {
+            "node": "Send message and wait for response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Script",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message and wait for response": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post": {
+      "main": [
+        [
+          {
+            "node": "Send message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6f78a1a0-9ab7-41c2-ae59-b68aa1c63748",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d9cecc77363c951b5a032fd9560d48e2045a3b1e63487f3b9bcdd3a2bc65876e"
+  },
+  "id": "wITV7mD2DEUtgLdA",
+  "tags": []
+}
